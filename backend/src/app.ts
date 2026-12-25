@@ -14,6 +14,10 @@ import bonusRoutes from './routes/bonus.routes';
 export function createApp() {
   const app = express();
 
+  // Mandatory hackathon health check (open CORS, responds immediately without DB query)
+  app.use('/health', cors(), (_req, res, next) => next());
+  app.use('/', healthRoutes);
+
   app.use(
     cors({
       origin: (origin, callback) => {
@@ -35,9 +39,6 @@ export function createApp() {
   );
 
   app.use(express.json({ limit: '1mb' }));
-
-  // Root & mandatory hackathon health check
-  app.use('/', healthRoutes);
 
   app.get('/', (_req, res) => {
     res.json({

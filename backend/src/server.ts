@@ -6,8 +6,8 @@ validateRuntimeEnv();
 
 const app = createApp();
 
-app.listen(ENV.PORT, () => {
+app.listen(ENV.PORT, '0.0.0.0', () => {
   console.log(
-    `[NimbusLab API] Listening on port ${ENV.PORT} (env=${ENV.NODE_ENV}, commit=${getGitCommitHash()})`
+    `[NimbusLab API] Listening on 0.0.0.0:${ENV.PORT} (env=${ENV.NODE_ENV}, commit=${getGitCommitHash()})`
   );
 });
