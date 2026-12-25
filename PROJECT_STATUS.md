@@ -79,13 +79,13 @@ NimbusLab is a stateless, full-stack mini IaaS cloud management console using a 
 ## 6. Features Remaining (User Inputs / Cloud Actions)
 
 - **Section:** Supply college section (`CSE 1`, `CSE 2`, `CSE 3`, `CSE AIML`, or `CSE DS`) for `README.md`.
-- **Supabase PostgreSQL:** Put your live free-tier `DATABASE_URL` in `backend/.env`, run `npm run db:setup`, and verify cloud DB persistence end-to-end.
 - **Live deployment:** Deploy backend on Render Free and frontend on Vercel Hobby (with env vars set in each platform), then update `README.md` Section 7 links.
 - **PNG/PDF export:** Export `docs/architecture.svg` to PNG or PDF for the submission form.
 - **Demo video:** Record 2–3 minute walkthrough video.
+- **Security hygiene:** Rotate the local Supabase DB password and use a fresh generated `JWT_SECRET` on Render before final submission.
 
 ## 7. Known Risks & Honest Gaps
 
-- End-to-end live database integration tests (actual VM creation, restart, live migration, and billing persistence against Supabase PostgreSQL) have **not yet been executed** because no `DATABASE_URL` has been provided yet. Unit tests and API auth/config/health tests all pass.
-- No secrets, invented student roll numbers, fake deployment URLs, or hardcoded demo passwords are committed.
+- **Supabase PostgreSQL verified live!** Schema migration (`db:migrate`), idempotent seeding (`db:seed`), and all 11 end-to-end API checks passed against the live Supabase Free project (`ap-south-1`): `/health`, admin/tenant JWT auth, 4-host capacity (`96 vCPU / 128 GB RAM`), Best-Fit VM placement, backend tenant isolation (`403`), admin-only live migration, `stop → start → terminate` lifecycle, event-log derived billing (2 distinct Running periods), and all 3 bonus API endpoints.
+- No secrets, invented roll numbers, fake deployment URLs, or hardcoded demo passwords are committed.
 - Render Free sleeps after 15 min idle (~50s wake-up); Supabase Free pauses after 7 days of inactivity.
