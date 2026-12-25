@@ -58,7 +58,7 @@ NimbusLab is a stateless, full-stack mini IaaS cloud management console using a 
 - [x] **Stage 5:** Live migration, tenant isolation, metering & billing engine
 - [x] **Stage 6:** Frontend integration, enterprise dashboard & charts
 - [x] **Stage 7:** Unit/API tests, error handling, edge cases & bonus features
-- [x] **Stage 8:** Documentation (PDF Page 3 template), architecture diagram & deployment configs *(pending live Supabase credentials, student roll number, and cloud deployment)*
+- [x] **Stage 8:** Documentation (PDF Page 3 template), architecture diagram, live Vercel Hobby + Supabase Free deployment & E2E verification
 
 ## 5. Features Completed
 
@@ -70,22 +70,18 @@ NimbusLab is a stateless, full-stack mini IaaS cloud management console using a 
 - Implemented atomic PostgreSQL transaction-locked VM creation, start, stop, terminate, and live migration endpoints.
 - Implemented event-log derived metering & billing engine (`₹3/vCPU-hr`, `₹0.50/GB-hr`) preventing double-counting and stopping accrual when stopped/terminated.
 - Implemented bonus features end-to-end (Backend + UI): host consolidation (FFD bin-packing + energy savings), utilization heatmap over time, and auto-scaling groups.
-- Built complete enterprise React + TypeScript + Tailwind + Recharts console across all 8 pages + auth screen (`Overview`, `Virtual Machines`, `Hosts`, `Tenants`, `Billing`, `Monitoring`, `Events`, `Settings`).
-- Added `GET /health` returning `{ roll_no, problem: 1, commit }`.
-- Created `docs/architecture.svg` and exact PDF Page 3-ordered `README.md`.
-- Added `render.yaml` and `frontend/vercel.json` deployment manifests.
-- Verified backend (`tsc --noEmit`, `tsc`, 16/16 Vitest tests) and frontend (`tsc --noEmit`, `tsc -b && vite build`).
+- Built dark infrastructure console (React + TypeScript + Vite + Tailwind + Recharts) with collapsible sidebar across all 8 views + env-driven one-click `CREDENTIALS` quick-fill popover.
+- Deployed **Frontend** (`https://nimbuslab-console.vercel.app`) and **Backend API** (`https://nimbuslab-api.vercel.app`) on **Vercel Hobby** backed by **Supabase Free PostgreSQL** (`ap-south-1`).
+- Verified live `/health`, `/api/config`, admin & tenant logins, 4-host capacity (`96 vCPU / 128 GB RAM`), VM placement, migration, isolation, billing, and bonus endpoints.
 
-## 6. Features Remaining (User Inputs / Cloud Actions)
+## 6. Features Remaining (Submission Form Items)
 
-- **Section:** Supply college section (`CSE 1`, `CSE 2`, `CSE 3`, `CSE AIML`, or `CSE DS`) for `README.md`.
-- **Live deployment:** Deploy backend on Render Free and frontend on Vercel Hobby (with env vars set in each platform), then update `README.md` Section 7 links.
+- **Section:** Supply college section (`CSE 1`, `CSE 2`, `CSE 3`, `CSE AIML`, or `CSE DS`) in `README.md`.
 - **PNG/PDF export:** Export `docs/architecture.svg` to PNG or PDF for the submission form.
-- **Demo video:** Record 2–3 minute walkthrough video.
-- **Security hygiene:** Rotate the local Supabase DB password and use a fresh generated `JWT_SECRET` on Render before final submission.
+- **Demo video:** Record 2–3 minute walkthrough video and paste link into `README.md`.
 
 ## 7. Known Risks & Honest Gaps
 
-- **Supabase PostgreSQL verified live!** Schema migration (`db:migrate`), idempotent seeding (`db:seed`), and all 11 end-to-end API checks passed against the live Supabase Free project (`ap-south-1`): `/health`, admin/tenant JWT auth, 4-host capacity (`96 vCPU / 128 GB RAM`), Best-Fit VM placement, backend tenant isolation (`403`), admin-only live migration, `stop → start → terminate` lifecycle, event-log derived billing (2 distinct Running periods), and all 3 bonus API endpoints.
-- No secrets, invented roll numbers, fake deployment URLs, or hardcoded demo passwords are committed.
-- Render Free sleeps after 15 min idle (~50s wake-up); Supabase Free pauses after 7 days of inactivity.
+- **Supabase RLS Advisory:** All 10 `public.*` tables currently have RLS disabled (only direct owner-role connections are used by our Express API). Enable RLS in Supabase SQL Editor if restricting public `anon` access.
+- No secrets, invented roll numbers, or hardcoded personal passwords are committed in Git.
+- Supabase Free pauses after 7 days of inactivity — open the app once a day during evaluation.

@@ -42,7 +42,7 @@ The frontend fetches these exact values dynamically from `GET /api/config` rathe
 | Layer | Technology | Where It Runs | Service Model | Why This Model |
 |---|---|---|---|---|
 | **Frontend (UI)** | React 18, TypeScript, Vite, Tailwind CSS, Recharts | Vercel Hobby | **PaaS / Static CDN** | Vercel builds and serves the SPA globally over HTTPS with automatic GitHub deployments and zero server maintenance. |
-| **Backend (API)** | Node.js, Express, TypeScript, Zod, JWT, `bcryptjs` | Render Free Web Service | **PaaS** | Render manages the runtime, TLS, and restarts while executing our stateless REST API directly from GitHub. |
+| **Backend (API)** | Node.js, Express, TypeScript, Zod, JWT, `bcryptjs` | Vercel Hobby (Serverless Function / Fluid Compute) | **PaaS / FaaS** | Vercel runs our stateless Express API (`backend/api/index.ts`) on demand with HTTPS, automatic scaling, and zero server management. |
 | **Database** | PostgreSQL (`pg` pool + ACID transactions) | Supabase Free | **PaaS (DBaaS)** | Managed PostgreSQL persists hosts, VMs, tenants, users, migrations, and immutable billing events with `FOR UPDATE` row locking to prevent race-condition overcommits. |
 | **Object Storage** | Not needed | — | — | All application data is structured relational state; no user file uploads or blob storage are required. |
 | **Code & CI/CD** | Git & GitHub (public repository) | GitHub | **SaaS** | Version control, commit history, and webhook-triggered builds for Vercel and Render. |
@@ -60,9 +60,8 @@ Every cloud service used in NimbusLab runs strictly on a free tier:
 
 | Service | Tier | Included Free Quota |
 |---|---|---|
-| Vercel | Hobby (Free) | Personal non-commercial hosting (~100 GB bandwidth/month) |
-| Render | Free Web Service | 750 instance hours/month (sleeps after 15 min idle) |
-| Supabase | Free Plan | 500 MB PostgreSQL storage, 5 GB egress |
+| Vercel (`nimbuslab-console` + `nimbuslab-api`) | Hobby (Free) | Personal non-commercial hosting (~100 GB bandwidth, 100 GB-hrs functions/month) |
+| Supabase (`Nimbus_Lab`) | Free Plan | 500 MB PostgreSQL storage, 5 GB egress |
 | GitHub | Free Public Repo | Unlimited public repository hosting & Git history |
 
 **Confirmation:** No credit card or debit card was entered on any platform, and no paid plan or pay-as-you-go upgrade was started.
@@ -74,14 +73,14 @@ Every cloud service used in NimbusLab runs strictly on a free tier:
 If **800 students** access NimbusLab simultaneously during a lab session or evaluation:
 
 1. **What fails first:**
-   - **Render Free backend instance (single container, shared vCPU / 512 MB RAM)** hits CPU and event-loop saturation first, especially under `bcrypt` logins and concurrent dashboard refreshes.
-   - **Database connection pool limits** on Supabase Free (small direct connection limit) fail next if every request opens unpooled connections.
-   - **Cold-start latency:** If Render or Supabase scaled down while idle, the first burst of students waits ~50–60 seconds.
+   - **Database connection pool limits** on Supabase Free (small direct connection limit) hit saturation first if 800 concurrent students trigger simultaneous writes and logins.
+   - **Cold starts & burst concurrency:** Although Vercel Functions (Fluid Compute) auto-scale horizontally and share warm instances, `bcrypt` CPU bursts across many cold containers can increase tail latency.
+   - **Row-lock contention** during extreme simultaneous VM creation spikes (`SELECT ... FOR UPDATE` serializes placement per cluster so RAM is never overcommitted).
 2. **How elasticity handles it:**
-   - **Horizontal scaling (Backend):** Because the Express API is 100% stateless (JWT auth + PostgreSQL state), multiple backend instances can run behind a load balancer with auto-scaling rules based on CPU/request latency — or run as serverless functions that scale out automatically.
-   - **Connection pooling (Database):** Route traffic through Supabase's **PgBouncer Transaction Pooler** (port `6543`) and cache read-heavy endpoints (`GET /api/config`, short-TTL host summaries) in Redis.
-   - **Edge caching (Frontend):** Vercel's global CDN already serves static React assets effortlessly to 800+ concurrent browsers without hitting the backend.
-   - **Row-level locking scope:** Because `FOR UPDATE` locks run only during brief write transactions (`POST /api/vms`, `PATCH /api/vms/:id`), reads remain fast and lock-free.
+   - **Elastic compute (Backend):** Because the Express API is 100% stateless (JWT auth + PostgreSQL state), Vercel Functions / Fluid Compute automatically spin up additional instances on traffic spikes with zero manual scaling.
+   - **Connection pooling (Database):** Route all traffic through Supabase's **PgBouncer Transaction Pooler** (port `6543`) and cache read-heavy endpoints (`GET /api/config`, short-TTL host summaries) in Redis.
+   - **Edge caching (Frontend):** Vercel's global CDN serves static React assets directly to 800+ concurrent browsers without invoking the backend.
+   - **Scoped locking:** `FOR UPDATE` locks run only inside brief write transactions (`POST /api/vms`, `PATCH /api/vms/:id`), keeping dashboard reads fast and lock-free.
 
 ---
 
