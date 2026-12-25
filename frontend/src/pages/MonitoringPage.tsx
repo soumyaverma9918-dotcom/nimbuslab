@@ -14,14 +14,14 @@ import { api, ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { AutoscaleGroup, HeatmapPoint, Host, Tenant } from '../types';
-import { Card, formatDateTime, Modal } from '../components/ui';
+import { Card, DARK_TOOLTIP_STYLE, formatDateTime, Modal } from '../components/ui';
 
 function heatColor(pct: number): string {
-  if (pct === 0) return 'bg-slate-100 text-slate-400';
-  if (pct < 25) return 'bg-blue-100 text-blue-800';
-  if (pct < 50) return 'bg-blue-200 text-blue-900';
-  if (pct < 75) return 'bg-blue-500 text-white';
-  return 'bg-blue-700 text-white';
+  if (pct === 0) return 'bg-elevated text-muted/60 border-line';
+  if (pct < 25) return 'bg-[#251D40] text-[#C4B5FD] border-[#382B61]';
+  if (pct < 50) return 'bg-[#3B266D] text-[#DDD6FE] border-[#503491]';
+  if (pct < 75) return 'bg-[#5B21B6] text-white border-[#7C3AED]';
+  return 'bg-[#7C3AED] text-white border-[#A78BFA]';
 }
 
 export function MonitoringPage({
@@ -135,85 +135,83 @@ export function MonitoringPage({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">
-          Monitoring, Heatmap & Elasticity
+        <h2 className="text-lg font-semibold tracking-tight text-ink">
+          Monitoring
         </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Live host telemetry, utilization heatmap over time (bonus), and auto-scaling groups (bonus).
+        <p className="text-xs text-muted mt-0.5">
+          Compute telemetry, utilization heatmap over time, and elastic auto-scaling groups.
         </p>
       </div>
 
       {/* Live Capacity Breakdown Chart */}
       <Card className="p-4">
-        <h3 className="text-sm font-semibold text-slate-900 mb-1">
-          Host Capacity Breakdown (Used vs Free)
+        <h3 className="text-sm font-semibold text-ink mb-0.5">
+          Capacity Allocation (Used vs Free)
         </h3>
-        <p className="text-xs text-slate-500 mb-4">
+        <p className="text-xs text-muted mb-4">
           vCPU pool (24 max/host with 1.5× overcommit) and RAM pool (32 GB strict cap/host)
         </p>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={barData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: '#64748B' }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: '#fff',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: 6,
-                  fontSize: 12,
-                }}
+              <CartesianGrid strokeDasharray="3 3" stroke="#29263A" vertical={false} />
+              <XAxis
+                dataKey="name"
+                tick={{ fontSize: 11, fill: '#9290A5', fontFamily: 'JetBrains Mono' }}
+                axisLine={{ stroke: '#29263A' }}
+                tickLine={false}
               />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="CPU Used (vCPU)" stackId="cpu" fill="#2563EB" maxBarSize={28} />
-              <Bar dataKey="CPU Free (vCPU)" stackId="cpu" fill="#DBEAFE" radius={[3, 3, 0, 0]} maxBarSize={28} />
-              <Bar dataKey="RAM Used (GB)" stackId="ram" fill="#334155" maxBarSize={28} />
-              <Bar dataKey="RAM Free (GB)" stackId="ram" fill="#E2E8F0" radius={[3, 3, 0, 0]} maxBarSize={28} />
+              <YAxis tick={{ fontSize: 11, fill: '#9290A5' }} axisLine={false} tickLine={false} />
+              <Tooltip contentStyle={DARK_TOOLTIP_STYLE} cursor={{ fill: '#1C1B2B', opacity: 0.6 }} />
+              <Legend wrapperStyle={{ fontSize: 11, color: '#9290A5' }} />
+              <Bar dataKey="CPU Used (vCPU)" stackId="cpu" fill="#7C3AED" maxBarSize={26} />
+              <Bar dataKey="CPU Free (vCPU)" stackId="cpu" fill="#2A2442" radius={[3, 3, 0, 0]} maxBarSize={26} />
+              <Bar dataKey="RAM Used (GB)" stackId="ram" fill="#A78BFA" maxBarSize={26} />
+              <Bar dataKey="RAM Free (GB)" stackId="ram" fill="#232033" radius={[3, 3, 0, 0]} maxBarSize={26} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </Card>
 
-      {/* Bonus: Host Utilization Heatmap */}
+      {/* Sentry-inspired Utilization Heatmap */}
       <Card className="p-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
           <div>
             <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">
-                Host Utilization Heatmap Over Time
+              <Activity className="h-4 w-4 text-accent-soft" />
+              <h3 className="text-sm font-semibold text-ink">
+                Host Utilization Heatmap
               </h3>
-              <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700">
-                Bonus
+              <span className="rounded border border-accent/30 bg-accent/15 px-1.5 py-0.5 text-[10px] font-mono text-accent-soft">
+                bonus
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Recent combined CPU/RAM utilization snapshots recorded on every cluster event
+            <p className="text-xs text-muted mt-0.5">
+              Time-series snapshots of combined CPU/RAM utilization per compute node
             </p>
           </div>
-          <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
+          <div className="flex items-center gap-1.5 text-[10px] font-mono text-muted">
             <span>0%</span>
-            <span className="h-3 w-3 rounded bg-slate-100 border border-slate-200" />
-            <span className="h-3 w-3 rounded bg-blue-100" />
-            <span className="h-3 w-3 rounded bg-blue-200" />
-            <span className="h-3 w-3 rounded bg-blue-500" />
-            <span className="h-3 w-3 rounded bg-blue-700" />
+            <span className="h-3 w-3 rounded-sm border border-line bg-elevated" />
+            <span className="h-3 w-3 rounded-sm border border-[#382B61] bg-[#251D40]" />
+            <span className="h-3 w-3 rounded-sm border border-[#503491] bg-[#3B266D]" />
+            <span className="h-3 w-3 rounded-sm border border-[#7C3AED] bg-[#5B21B6]" />
+            <span className="h-3 w-3 rounded-sm border border-[#A78BFA] bg-[#7C3AED]" />
             <span>100%</span>
           </div>
         </div>
 
         {loadingBonus ? (
-          <div className="py-8 text-center text-xs text-slate-500">
-            Loading heatmap snapshots...
+          <div className="py-8 text-center text-xs text-muted">
+            Loading telemetry snapshots...
           </div>
         ) : (
           <div className="space-y-2 overflow-x-auto">
             {hosts.map((host) => {
               const points = heatmap[host.id] || [];
               return (
-                <div key={host.id} className="flex items-center gap-3 min-w-[500px]">
-                  <span className="w-20 text-xs font-mono font-medium text-slate-700 shrink-0">
+                <div key={host.id} className="flex items-center gap-3 min-w-[520px]">
+                  <span className="w-20 text-xs font-mono font-medium text-ink/90 shrink-0">
                     {host.id}
                   </span>
                   <div className="flex-1 grid grid-cols-12 gap-1.5">
@@ -223,7 +221,7 @@ export function MonitoringPage({
                         return (
                           <div
                             key={i}
-                            className="h-8 rounded bg-slate-50 border border-dashed border-slate-200"
+                            className="h-8 rounded-sm bg-canvas border border-dashed border-line"
                             title="No snapshot"
                           />
                         );
@@ -231,7 +229,7 @@ export function MonitoringPage({
                       return (
                         <div
                           key={i}
-                          className={`h-8 rounded flex items-center justify-center text-[10px] font-medium tabular-nums transition-colors ${heatColor(
+                          className={`h-8 rounded-sm border flex items-center justify-center text-[10px] font-mono font-medium tabular-nums transition-transform hover:scale-[1.04] ${heatColor(
                             pt.combinedPercent
                           )}`}
                           title={`${formatDateTime(pt.recordedAt)} · CPU ${pt.cpuPercent}% · RAM ${pt.ramPercent}% · ${pt.runningVms} VM(s)`}
@@ -248,39 +246,36 @@ export function MonitoringPage({
         )}
       </Card>
 
-      {/* Bonus: Auto-Scaling Groups */}
+      {/* Auto-Scaling Groups */}
       <Card className="p-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-blue-600" />
-              <h3 className="text-sm font-semibold text-slate-900">
-                Auto-Scaling Groups (Elasticity)
+              <TrendingUp className="h-4 w-4 text-accent-soft" />
+              <h3 className="text-sm font-semibold text-ink">
+                Auto-Scaling Groups
               </h3>
-              <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700">
-                Bonus
+              <span className="rounded border border-accent/30 bg-accent/15 px-1.5 py-0.5 text-[10px] font-mono text-accent-soft">
+                bonus
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-0.5">
-              When average CPU exceeds the threshold, launches a new VM from the template automatically.
+            <p className="text-xs text-muted mt-0.5">
+              Automatically launches a new VM from the template when average CPU crosses the threshold.
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <label className="text-[11px] text-slate-600 flex items-center gap-1.5">
-              Test CPU %:
+            <label className="text-[11px] font-mono text-muted flex items-center gap-1.5">
+              cpu%:
               <input
                 type="number"
                 min={0}
                 max={100}
                 value={simulatedCpu}
                 onChange={(e) => setSimulatedCpu(Number(e.target.value))}
-                className="w-16 rounded border border-slate-300 px-2 py-1 text-xs tabular-nums"
+                className="w-16 rounded border border-line bg-canvas px-2 py-1 text-xs font-mono text-ink tabular-nums focus:border-accent focus:outline-none"
               />
             </label>
-            <button
-              onClick={() => setShowCreateAsg(true)}
-              className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
-            >
+            <button onClick={() => setShowCreateAsg(true)} className="btn-primary">
               <Plus className="h-3.5 w-3.5" />
               New Group
             </button>
@@ -288,7 +283,7 @@ export function MonitoringPage({
         </div>
 
         {groups.length === 0 ? (
-          <p className="text-xs text-slate-500 py-6 text-center">
+          <p className="text-xs text-muted py-6 text-center">
             No auto-scaling groups configured yet.
           </p>
         ) : (
@@ -296,34 +291,37 @@ export function MonitoringPage({
             {groups.map((g) => (
               <div
                 key={g.id}
-                className="rounded-md border border-slate-200 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-3"
+                className="rounded-md border border-line bg-canvas p-3.5 flex flex-col justify-between gap-3 hover:border-[#3A3651] transition-colors"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-slate-900">{g.name}</h4>
-                    <span className="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-700 tabular-nums">
-                      Threshold &gt; {g.cpuThresholdPercent}% CPU
+                    <h4 className="text-sm font-mono font-semibold text-ink">{g.name}</h4>
+                    <span className="rounded border border-line bg-elevated px-2 py-0.5 text-[10px] font-mono text-accent-soft tabular-nums">
+                      &gt; {g.cpuThresholdPercent}% CPU
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Tenant: {g.tenantName} · Template: {g.templateVcpu} vCPU /{' '}
-                    {g.templateRamGb} GB RAM ({g.templateOsImageId})
+                  <p className="text-xs text-muted mt-1.5">
+                    {g.tenantName} ·{' '}
+                    <span className="font-mono text-ink/80">
+                      {g.templateVcpu}v / {g.templateRamGb}G
+                    </span>{' '}
+                    ({g.templateOsImageId})
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-1">
-                    Scaled VMs: <strong>{g.memberCount}</strong>
-                    {g.lastScaledAt && ` · Last scaled ${formatDateTime(g.lastScaledAt)}`}
+                  <p className="text-[11px] font-mono text-muted mt-1">
+                    members: <strong className="text-ink">{g.memberCount}</strong>
+                    {g.lastScaledAt && ` · last: ${formatDateTime(g.lastScaledAt)}`}
                   </p>
                 </div>
 
                 <button
                   disabled={evaluatingId === g.id}
                   onClick={() => handleEvaluate(g)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                  className="btn-secondary w-full"
                 >
                   {evaluatingId === g.id ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <PlayCircle className="h-3.5 w-3.5 text-blue-600" />
+                    <PlayCircle className="h-3.5 w-3.5 text-accent-soft" />
                   )}
                   Evaluate Threshold ({simulatedCpu}% CPU)
                 </button>
@@ -337,27 +335,27 @@ export function MonitoringPage({
         open={showCreateAsg}
         onClose={() => setShowCreateAsg(false)}
         title="Create Auto-Scaling Group"
-        description="Defines a threshold policy and VM template for elastic scale-out."
+        description="Defines a CPU threshold policy and VM template for elastic scale-out."
       >
         <form onSubmit={handleCreateAsg} className="space-y-3.5 text-xs">
           <div>
-            <label className="block font-medium text-slate-700 mb-1">Group Name</label>
+            <label className="block font-medium text-muted mb-1.5">Group Name</label>
             <input
               type="text"
               required
               value={asgName}
               onChange={(e) => setAsgName(e.target.value)}
               placeholder="e.g. exam-portal-asg"
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="infra-input font-mono"
             />
           </div>
           {user?.role === 'admin' && (
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Tenant</label>
+              <label className="block font-medium text-muted mb-1.5">Tenant</label>
               <select
                 value={asgTenantId || tenants[0]?.id || ''}
                 onChange={(e) => setAsgTenantId(e.target.value)}
-                className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="infra-select w-full"
               >
                 {tenants.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -369,45 +367,45 @@ export function MonitoringPage({
           )}
           <div className="grid grid-cols-3 gap-2.5">
             <div>
-              <label className="block font-medium text-slate-700 mb-1">CPU % Limit</label>
+              <label className="block font-medium text-muted mb-1.5">CPU %</label>
               <input
                 type="number"
                 min={10}
                 max={100}
                 value={asgThreshold}
                 onChange={(e) => setAsgThreshold(Number(e.target.value))}
-                className="w-full rounded-md border border-slate-300 px-2.5 py-2 text-sm"
+                className="infra-input font-mono"
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">vCPU</label>
+              <label className="block font-medium text-muted mb-1.5">vCPU</label>
               <input
                 type="number"
                 min={1}
                 max={config?.virtualCpuPerHost ?? 24}
                 value={asgVcpu}
                 onChange={(e) => setAsgVcpu(Number(e.target.value))}
-                className="w-full rounded-md border border-slate-300 px-2.5 py-2 text-sm"
+                className="infra-input font-mono"
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">RAM (GB)</label>
+              <label className="block font-medium text-muted mb-1.5">RAM GB</label>
               <input
                 type="number"
                 min={1}
                 max={config?.virtualRamPerHostGb ?? 32}
                 value={asgRam}
                 onChange={(e) => setAsgRam(Number(e.target.value))}
-                className="w-full rounded-md border border-slate-300 px-2.5 py-2 text-sm"
+                className="infra-input font-mono"
               />
             </div>
           </div>
           <div>
-            <label className="block font-medium text-slate-700 mb-1">OS Template</label>
+            <label className="block font-medium text-muted mb-1.5">OS Template</label>
             <select
               value={asgOs}
               onChange={(e) => setAsgOs(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="infra-select w-full"
             >
               {(config?.osImages || []).map((img) => (
                 <option key={img.id} value={img.id}>
@@ -420,15 +418,11 @@ export function MonitoringPage({
             <button
               type="button"
               onClick={() => setShowCreateAsg(false)}
-              className="rounded-md border border-slate-200 px-3 py-2 font-medium"
+              className="btn-secondary"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={creatingAsg}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+            <button type="submit" disabled={creatingAsg} className="btn-primary">
               {creatingAsg && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Create Group
             </button>

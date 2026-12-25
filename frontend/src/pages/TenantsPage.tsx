@@ -33,7 +33,11 @@ export function TenantsPage({
         department,
         contactEmail: contactEmail.trim() || undefined,
       });
-      toast.push('success', 'Tenant created', `"${name.trim()}" is ready for VM provisioning.`);
+      toast.push(
+        'success',
+        'Tenant created',
+        `"${name.trim()}" is ready for isolated VM provisioning.`
+      );
       setName('');
       setContactEmail('');
       setShowCreate(false);
@@ -53,18 +57,15 @@ export function TenantsPage({
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Tenants</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h2 className="text-lg font-semibold tracking-tight text-ink">Tenants</h2>
+          <p className="text-xs text-muted mt-0.5">
             {user?.role === 'admin'
               ? 'Isolated classes, labs, and project groups sharing the physical host pool.'
               : 'Your isolated tenant workspace and live resource usage.'}
           </p>
         </div>
         {user?.role === 'admin' && (
-          <button
-            onClick={() => setShowCreate(true)}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700"
-          >
+          <button onClick={() => setShowCreate(true)} className="btn-primary">
             <Plus className="h-3.5 w-3.5" />
             Add Tenant
           </button>
@@ -75,60 +76,71 @@ export function TenantsPage({
         <Card>
           <EmptyState
             icon={<Building2 className="h-5 w-5" />}
-            title="No tenants yet"
+            title="No tenants provisioned"
             description="Create a tenant organization to allocate isolated virtual machines and track usage."
           />
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {tenants.map((tenant) => (
-            <Card key={tenant.id} className="p-4 flex flex-col justify-between gap-4">
+            <Card
+              key={tenant.id}
+              className="p-4 flex flex-col justify-between gap-4 hover:border-[#3A3651]"
+            >
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold text-slate-900">{tenant.name}</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">{tenant.department}</p>
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-semibold text-ink truncate">
+                      {tenant.name}
+                    </h3>
+                    <p className="text-xs text-muted mt-0.5">{tenant.department}</p>
                   </div>
-                  <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600">
+                  <span className="rounded border border-line bg-canvas px-2 py-0.5 font-mono text-[10px] text-muted shrink-0">
                     {tenant.slug}
                   </span>
                 </div>
 
                 <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs">
-                  <div className="rounded border border-slate-100 bg-slate-50 p-2.5">
-                    <p className="text-[10px] text-slate-500 uppercase">Running VMs</p>
-                    <p className="text-base font-semibold text-slate-900 tabular-nums mt-0.5">
+                  <div className="rounded-md border border-line bg-canvas p-2.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted">
+                      Running VMs
+                    </p>
+                    <p className="text-lg font-mono font-semibold text-ink tabular-nums mt-0.5">
                       {tenant.runningVms}
                     </p>
-                    <p className="text-[10px] text-slate-400">
-                      {tenant.stoppedVms} stopped · {tenant.terminatedVms} term.
+                    <p className="text-[10px] font-mono text-muted">
+                      {tenant.stoppedVms}S · {tenant.terminatedVms}T
                     </p>
                   </div>
-                  <div className="rounded border border-slate-100 bg-slate-50 p-2.5">
-                    <p className="text-[10px] text-slate-500 uppercase">Active Usage</p>
-                    <p className="text-sm font-semibold text-slate-900 tabular-nums mt-0.5">
+                  <div className="rounded-md border border-line bg-canvas p-2.5">
+                    <p className="text-[10px] uppercase tracking-wider text-muted">
+                      Allocated
+                    </p>
+                    <p className="text-sm font-mono font-semibold text-ink tabular-nums mt-1">
                       {tenant.totalCpuAllocated} vCPU
                     </p>
-                    <p className="text-[11px] text-slate-600 tabular-nums">
+                    <p className="text-[11px] font-mono text-muted tabular-nums">
                       {tenant.totalRamAllocatedGb} GB RAM
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <div className="pt-3 border-t border-line flex items-center justify-between">
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase">Accrued Bill</p>
-                  <p className="text-sm font-semibold text-slate-900 tabular-nums">
+                  <p className="text-[10px] uppercase tracking-wider text-muted">
+                    Accrued Bill
+                  </p>
+                  <p className="text-sm font-mono font-semibold text-accent-soft tabular-nums">
                     {formatCurrency(tenant.totalBillCost, config?.currencySymbol)}
                   </p>
                 </div>
                 <button
                   onClick={() => onViewBill(tenant.id)}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="btn-secondary"
                 >
-                  <Receipt className="h-3.5 w-3.5 text-blue-600" />
-                  View Bill
+                  <Receipt className="h-3.5 w-3.5 text-accent-soft" />
+                  Billing
                 </button>
               </div>
             </Card>
@@ -139,12 +151,12 @@ export function TenantsPage({
       <Modal
         open={showCreate}
         onClose={() => setShowCreate(false)}
-        title="Add New Tenant"
-        description="Creates an isolated organization for a class, lab, or student project group."
+        title="Add Tenant Workspace"
+        description="Creates an isolated namespace for a class, lab, or student project group."
       >
         <form onSubmit={handleCreate} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-muted mb-1.5">
               Tenant Name
             </label>
             <input
@@ -153,17 +165,17 @@ export function TenantsPage({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. CSE-C Cloud Lab"
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="infra-input"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-muted mb-1.5">
               Department
             </label>
             <select
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="infra-select w-full"
             >
               <option>CSE</option>
               <option>CSE AIML</option>
@@ -173,7 +185,7 @@ export function TenantsPage({
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
+            <label className="block text-xs font-medium text-muted mb-1.5">
               Contact Email (optional)
             </label>
             <input
@@ -181,22 +193,18 @@ export function TenantsPage({
               value={contactEmail}
               onChange={(e) => setContactEmail(e.target.value)}
               placeholder="coordinator@nimbuslab.edu"
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="infra-input"
             />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="rounded-md border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-700"
+              className="btn-secondary"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
-            >
+            <button type="submit" disabled={submitting} className="btn-primary">
               {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Create Tenant
             </button>

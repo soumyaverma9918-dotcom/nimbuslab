@@ -1,10 +1,5 @@
 import { useState } from 'react';
-import {
-  HardDrive,
-  Loader2,
-  Power,
-  Zap,
-} from 'lucide-react';
+import { HardDrive, Loader2, Power, Zap } from 'lucide-react';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -91,73 +86,76 @@ export function HostsPage({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">Physical Hosts</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Each host: {config?.physicalCpuPerHost ?? 16} physical cores →{' '}
-            {config?.virtualCpuPerHost ?? 24} vCPU ({config?.cpuOvercommitRatio ?? 1.5}×) ·{' '}
-            {config?.physicalRamPerHostGb ?? 32} GB RAM (no RAM overcommit)
+          <h2 className="text-lg font-semibold tracking-tight text-ink">
+            Compute Hosts
+          </h2>
+          <p className="text-xs font-mono text-muted mt-0.5 tabular-nums">
+            {config?.physicalCpuPerHost ?? 16} cores → {config?.virtualCpuPerHost ?? 24} vCPU (
+            {config?.cpuOvercommitRatio ?? 1.5}×) · {config?.physicalRamPerHostGb ?? 32} GB RAM
+            strict cap per node
           </p>
         </div>
         {user?.role === 'admin' && (
           <button
             onClick={openConsolidationPreview}
             disabled={loadingPlan}
-            className="inline-flex items-center justify-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+            className="btn-secondary"
           >
             {loadingPlan ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Zap className="h-3.5 w-3.5 text-amber-500" />
+              <Zap className="h-3.5 w-3.5 text-amber-400" />
             )}
-            Consolidate Hosts
+            Consolidate Nodes
           </button>
         )}
       </div>
 
-      {/* Powered-off energy banner */}
+      {/* Energy savings banner */}
       {summary && summary.poweredOffHosts > 0 && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-900">
-          <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-emerald-600 shrink-0" />
-            <span>
-              <strong>{summary.poweredOffHosts} host(s) powered off</strong> for energy savings — estimated{' '}
-              <strong>
-                {summary.poweredOffHosts * (config?.estimatedIdleHostWatts ?? 120)} W
-              </strong>{' '}
-              saved (
-              {(
-                (summary.poweredOffHosts * (config?.estimatedIdleHostWatts ?? 120) * 24) /
-                1000
-              ).toFixed(2)}{' '}
-              kWh/day).
-            </span>
-          </div>
+        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 flex items-center gap-2.5 text-xs text-emerald-200">
+          <Zap className="h-4 w-4 text-emerald-400 shrink-0" />
+          <span>
+            <strong className="font-semibold text-emerald-100">
+              {summary.poweredOffHosts} host(s) powered off
+            </strong>{' '}
+            for energy savings — estimated{' '}
+            <strong className="font-mono text-emerald-100">
+              {summary.poweredOffHosts * (config?.estimatedIdleHostWatts ?? 120)} W
+            </strong>{' '}
+            saved (
+            {(
+              (summary.poweredOffHosts * (config?.estimatedIdleHostWatts ?? 120) * 24) /
+              1000
+            ).toFixed(2)}{' '}
+            kWh/day).
+          </span>
         </div>
       )}
 
-      {/* 4 Physical Host cards */}
+      {/* Host cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {hosts.map((host) => (
-          <Card key={host.id} className="p-5 space-y-4">
+          <Card key={host.id} className="p-5 space-y-4 hover:border-[#3A3651]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-lg border ${
+                  className={`flex h-9 w-9 items-center justify-center rounded-md border ${
                     host.status === 'active'
-                      ? 'border-blue-100 bg-blue-50 text-blue-600'
-                      : 'border-slate-200 bg-slate-100 text-slate-400'
+                      ? 'border-accent/35 bg-accent/15 text-accent-soft'
+                      : 'border-line bg-elevated text-muted'
                   }`}
                 >
-                  <HardDrive className="h-5 w-5" />
+                  <HardDrive className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-slate-900">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-sm font-mono font-semibold text-ink">
                       {host.hostname}
                     </h3>
                     <StatusBadge status={host.status} />
                   </div>
-                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                  <p className="text-[11px] font-mono text-muted mt-0.5">
                     {host.id} · {host.rack} · {host.zone}
                   </p>
                 </div>
@@ -167,155 +165,151 @@ export function HostsPage({
                 <button
                   disabled={busyHostId === host.id}
                   onClick={() => toggleHostPower(host)}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  className="btn-secondary text-[11px] px-2.5 py-1.5"
                 >
                   {busyHostId === host.id ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Power className="h-3.5 w-3.5" />
+                    <Power className="h-3.5 w-3.5 text-muted" />
                   )}
                   {host.status === 'active' ? 'Power Off' : 'Power On'}
                 </button>
               )}
             </div>
 
-            {/* Capacity grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-md border border-slate-100 bg-slate-50/70 p-3 text-xs">
+            {/* Hardware specs */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-md border border-line bg-canvas p-3 text-xs">
               <div>
-                <p className="text-[10px] uppercase tracking-wide text-slate-500">
-                  Physical CPU
-                </p>
-                <p className="font-semibold text-slate-900 tabular-nums mt-0.5">
-                  {host.physicalCpu} cores
+                <p className="text-[10px] uppercase tracking-wider text-muted">Physical CPU</p>
+                <p className="font-mono font-semibold text-ink tabular-nums mt-0.5">
+                  {host.physicalCpu}c
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wide text-slate-500">
-                  Virtual CPU
-                </p>
-                <p className="font-semibold text-slate-900 tabular-nums mt-0.5">
+                <p className="text-[10px] uppercase tracking-wider text-muted">Virtual CPU</p>
+                <p className="font-mono font-semibold text-ink tabular-nums mt-0.5">
                   {host.virtualCpuCapacity} vCPU
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wide text-slate-500">
-                  Physical RAM
-                </p>
-                <p className="font-semibold text-slate-900 tabular-nums mt-0.5">
+                <p className="text-[10px] uppercase tracking-wider text-muted">Physical RAM</p>
+                <p className="font-mono font-semibold text-ink tabular-nums mt-0.5">
                   {host.physicalRamGb} GB
                 </p>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-wide text-slate-500">
-                  Hosted VMs
-                </p>
-                <p className="font-semibold text-slate-900 tabular-nums mt-0.5">
-                  {host.runningVmCount} run / {host.stoppedVmCount} stop
+                <p className="text-[10px] uppercase tracking-wider text-muted">Instances</p>
+                <p className="font-mono font-semibold text-ink tabular-nums mt-0.5">
+                  {host.runningVmCount}R / {host.stoppedVmCount}S
                 </p>
               </div>
             </div>
 
-            {/* Utilization bars */}
+            {/* Utilization */}
             <div className="space-y-3">
               <UtilizationBar
-                label="CPU Allocation (overcommitted pool)"
+                label="CPU Pool (1.5× overcommit)"
                 used={host.allocatedCpu}
                 total={host.virtualCpuCapacity}
                 unit="vCPU"
                 percent={host.cpuUtilizationPercent}
+                colorClass="bg-accent"
               />
               <UtilizationBar
-                label="RAM Allocation (strict physical cap)"
+                label="Memory (physical cap)"
                 used={host.allocatedRamGb}
                 total={host.virtualRamCapacityGb}
                 unit="GB"
                 percent={host.ramUtilizationPercent}
-                colorClass="bg-slate-700"
+                colorClass="bg-accent-soft"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600 tabular-nums">
+            <div className="flex items-center justify-between pt-3 border-t border-line text-[11px] font-mono text-muted tabular-nums">
               <span>
-                Free: <strong>{host.freeCpu} vCPU</strong> ·{' '}
-                <strong>{host.freeRamGb} GB RAM</strong>
+                free: <strong className="text-ink">{host.freeCpu} vCPU</strong> ·{' '}
+                <strong className="text-ink">{host.freeRamGb} GB</strong>
               </span>
               <span>
-                Utilization: <strong>{host.utilizationPercent}%</strong>
+                avg: <strong className="text-ink">{host.utilizationPercent}%</strong>
               </span>
             </div>
           </Card>
         ))}
       </div>
 
-      {/* Consolidation Preview Modal (Bonus Feature) */}
+      {/* Consolidation Modal */}
       <Modal
         open={!!plan}
         onClose={() => setPlan(null)}
-        title="Host Consolidation Plan (Bonus)"
-        description="First-Fit Decreasing bin-packing moves running VMs onto the fewest hosts and powers off empty nodes."
+        title="Host Consolidation Plan"
+        description="First-Fit Decreasing bin-packing moves running VMs onto the fewest nodes and powers off empty hosts."
       >
         {plan && (
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-3 gap-2.5">
-              <div className="rounded border border-slate-200 bg-slate-50 p-3 text-center">
-                <p className="text-[10px] uppercase text-slate-500">Migrations</p>
-                <p className="text-lg font-semibold text-slate-900 tabular-nums">
+              <div className="rounded-md border border-line bg-canvas p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-muted">Migrations</p>
+                <p className="text-lg font-mono font-semibold text-ink tabular-nums mt-0.5">
                   {plan.moves.length}
                 </p>
               </div>
-              <div className="rounded border border-slate-200 bg-slate-50 p-3 text-center">
-                <p className="text-[10px] uppercase text-slate-500">Power Off</p>
-                <p className="text-lg font-semibold text-slate-900 tabular-nums">
+              <div className="rounded-md border border-line bg-canvas p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-muted">Power Off</p>
+                <p className="text-lg font-mono font-semibold text-ink tabular-nums mt-0.5">
                   {plan.emptyHostIdsToPowerOff.length}
                 </p>
               </div>
-              <div className="rounded border border-emerald-200 bg-emerald-50 p-3 text-center">
-                <p className="text-[10px] uppercase text-emerald-700">Energy Saved</p>
-                <p className="text-lg font-semibold text-emerald-800 tabular-nums">
+              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-center">
+                <p className="text-[10px] uppercase tracking-wider text-emerald-300">
+                  Saved
+                </p>
+                <p className="text-lg font-mono font-semibold text-emerald-200 tabular-nums mt-0.5">
                   {plan.estimatedWattsSaved} W
                 </p>
               </div>
             </div>
 
             {plan.moves.length > 0 ? (
-              <div className="border border-slate-200 rounded-md divide-y divide-slate-100">
+              <div className="border border-line rounded-md divide-y divide-line bg-canvas">
                 {plan.moves.map((m) => (
-                  <div key={m.vmId} className="px-3 py-2 flex items-center justify-between">
-                    <span className="font-medium text-slate-900">{m.vmName}</span>
-                    <span className="font-mono text-slate-600">
-                      {m.fromHostId} → {m.toHostId} ({m.vcpu}v/{m.ramGb}G)
+                  <div
+                    key={m.vmId}
+                    className="px-3 py-2 flex items-center justify-between font-mono text-[11px]"
+                  >
+                    <span className="font-semibold text-ink">{m.vmName}</span>
+                    <span className="text-muted">
+                      {m.fromHostId} → <span className="text-accent-soft">{m.toHostId}</span>{' '}
+                      ({m.vcpu}v/{m.ramGb}G)
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-slate-600">
-                No VM migrations are required — workloads are already tightly packed.
+              <p className="text-muted">
+                No migrations required — workloads are already tightly packed.
               </p>
             )}
 
-            <p className="text-slate-500">
-              Hosts staying active: <strong>{plan.activeHostIds.join(', ')}</strong>
+            <p className="text-muted font-mono text-[11px]">
+              active: <strong className="text-ink">{plan.activeHostIds.join(', ')}</strong>
               {plan.emptyHostIdsToPowerOff.length > 0 && (
                 <>
                   {' '}
-                  · Hosts to power off:{' '}
-                  <strong>{plan.emptyHostIdsToPowerOff.join(', ')}</strong>
+                  · power_off:{' '}
+                  <strong className="text-ink">{plan.emptyHostIdsToPowerOff.join(', ')}</strong>
                 </>
               )}
             </p>
 
             <div className="flex justify-end gap-2 pt-2">
-              <button
-                onClick={() => setPlan(null)}
-                className="rounded-md border border-slate-200 bg-white px-3.5 py-2 font-medium text-slate-700 hover:bg-slate-50"
-              >
+              <button onClick={() => setPlan(null)} className="btn-secondary">
                 Cancel
               </button>
               <button
                 onClick={executeConsolidation}
                 disabled={applyingPlan}
-                className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+                className="btn-primary"
               >
                 {applyingPlan && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Apply Consolidation

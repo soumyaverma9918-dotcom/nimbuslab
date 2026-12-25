@@ -16,6 +16,7 @@ import { useToast } from '../context/ToastContext';
 import { Tenant, TenantBillReport } from '../types';
 import {
   Card,
+  DARK_TOOLTIP_STYLE,
   EmptyState,
   formatCurrency,
   formatDateTime,
@@ -85,12 +86,11 @@ export function BillingPage({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            Metered Billing & Invoices
+          <h2 className="text-lg font-semibold tracking-tight text-ink">
+            Billing & Usage
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Calculated strictly from actual Running periods in the event log · ₹
-            {config?.cpuCostPerVcpuHour ?? 3}/vCPU-hr & ₹
+          <p className="text-xs font-mono text-muted mt-0.5 tabular-nums">
+            Derived strictly from Running intervals · ₹{config?.cpuCostPerVcpuHour ?? 3}/vCPU-hr · ₹
             {config?.ramCostPerGbHour ?? 0.5}/GB-hr
           </p>
         </div>
@@ -99,7 +99,7 @@ export function BillingPage({
           <select
             value={effectiveTenantId}
             onChange={(e) => onSelectTenant(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800"
+            className="infra-select text-xs py-1.5"
           >
             {tenants.map((t) => (
               <option key={t.id} value={t.id}>
@@ -116,100 +116,105 @@ export function BillingPage({
         <Card>
           <EmptyState
             icon={<Receipt className="h-5 w-5" />}
-            title="Select a tenant to view billing"
+            title="Select a tenant to inspect usage"
             description="Billing reports are computed live from immutable VM Running periods."
           />
         </Card>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             <MetricCard
-              label={`Total Bill (${tenantName || 'Tenant'})`}
+              label={`Total Bill · ${tenantName || 'Tenant'}`}
               value={formatCurrency(bill.totalCost, bill.currencySymbol)}
               subtitle="Stopped periods billed at ₹0.00"
               icon={<Receipt className="h-4 w-4" />}
+              accentValue
             />
             <MetricCard
-              label="CPU Usage Charges"
+              label="CPU Charges"
               value={formatCurrency(bill.totalCpuCost, bill.currencySymbol)}
-              subtitle={`Rate: ${bill.currencySymbol}${bill.rates.cpuPerVcpuHour}/vCPU-hour`}
+              subtitle={`${bill.currencySymbol}${bill.rates.cpuPerVcpuHour}/vCPU-hour`}
               icon={<Cpu className="h-4 w-4" />}
             />
             <MetricCard
-              label="RAM Usage Charges"
+              label="RAM Charges"
               value={formatCurrency(bill.totalRamCost, bill.currencySymbol)}
-              subtitle={`Rate: ${bill.currencySymbol}${bill.rates.ramPerGbHour}/GB-hour`}
+              subtitle={`${bill.currencySymbol}${bill.rates.ramPerGbHour}/GB-hour`}
               icon={<MemoryStick className="h-4 w-4" />}
             />
             <MetricCard
-              label="Total Running Hours"
-              value={`${bill.totalRunningHours.toFixed(4)} h`}
-              subtitle={`${bill.vmBreakdown.length} VM(s) billed`}
+              label="Running Hours"
+              value={`${bill.totalRunningHours.toFixed(4)}h`}
+              subtitle={`${bill.vmBreakdown.length} metered VM(s)`}
               icon={<Clock className="h-4 w-4" />}
             />
           </div>
 
           {chartData.length > 0 && (
             <Card className="p-4">
-              <h3 className="text-sm font-semibold text-slate-900 mb-1">
-                Cost Breakdown by Virtual Machine
+              <h3 className="text-sm font-semibold text-ink mb-0.5">
+                Cost Breakdown by Instance
               </h3>
-              <p className="text-xs text-slate-500 mb-4">
-                Stacked CPU vs RAM metered charges in INR
+              <p className="text-xs text-muted mb-4">
+                Stacked CPU vs RAM metered charges (INR)
               </p>
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-                    <YAxis tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#29263A" vertical={false} />
+                    <XAxis
+                      dataKey="name"
+                      tick={{ fontSize: 11, fill: '#9290A5', fontFamily: 'JetBrains Mono' }}
+                      axisLine={{ stroke: '#29263A' }}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 11, fill: '#9290A5' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
                     <Tooltip
                       formatter={(val: number) => `${bill.currencySymbol}${val.toFixed(2)}`}
-                      contentStyle={{
-                        backgroundColor: '#fff',
-                        border: '1px solid #E2E8F0',
-                        borderRadius: 6,
-                        fontSize: 12,
-                      }}
+                      contentStyle={DARK_TOOLTIP_STYLE}
+                      cursor={{ fill: '#1C1B2B', opacity: 0.6 }}
                     />
-                    <Legend wrapperStyle={{ fontSize: 12 }} />
-                    <Bar dataKey="CPU" stackId="a" fill="#2563EB" maxBarSize={36} />
-                    <Bar dataKey="RAM" stackId="a" fill="#64748B" radius={[3, 3, 0, 0]} maxBarSize={36} />
+                    <Legend wrapperStyle={{ fontSize: 11, color: '#9290A5' }} />
+                    <Bar dataKey="CPU" stackId="a" fill="#7C3AED" maxBarSize={34} />
+                    <Bar dataKey="RAM" stackId="a" fill="#A78BFA" opacity={0.6} radius={[3, 3, 0, 0]} maxBarSize={34} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </Card>
           )}
 
-          {/* VM-wise invoice table with expandable Running Periods */}
           <Card className="overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">
-                VM-Wise Billing & Running Periods
+            <div className="px-4 py-3 border-b border-line flex items-center justify-between bg-elevated/30">
+              <h3 className="text-sm font-semibold text-ink">
+                Instance Invoices & Running Periods
               </h3>
-              <span className="text-[11px] text-slate-500">
-                Click any row to inspect exact start/stop intervals
+              <span className="text-[11px] text-muted">
+                Click row to expand start/stop intervals
               </span>
             </div>
             {bill.vmBreakdown.length === 0 ? (
-              <p className="text-xs text-slate-500 py-10 text-center">
-                No virtual machines have been created by this tenant yet.
+              <p className="text-xs text-muted py-10 text-center">
+                No virtual machines have been launched by this tenant yet.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                      <th className="px-4 py-2.5">VM</th>
-                      <th className="px-4 py-2.5">Status</th>
+                    <tr className="border-b border-line bg-elevated/50 text-[10px] font-semibold uppercase tracking-wider text-muted">
+                      <th className="px-4 py-2.5">Instance</th>
+                      <th className="px-4 py-2.5">State</th>
                       <th className="px-4 py-2.5">Spec</th>
-                      <th className="px-4 py-2.5 text-right">Running Hours</th>
+                      <th className="px-4 py-2.5 text-right">Running</th>
                       <th className="px-4 py-2.5 text-right">CPU Cost</th>
                       <th className="px-4 py-2.5 text-right">RAM Cost</th>
                       <th className="px-4 py-2.5 text-right">Total</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-line">
                     {bill.vmBreakdown.map((vm) => {
                       const isExpanded = expandedVmId === vm.vmId;
                       return (
@@ -218,14 +223,14 @@ export function BillingPage({
                             onClick={() =>
                               setExpandedVmId(isExpanded ? null : vm.vmId)
                             }
-                            className="hover:bg-slate-50 cursor-pointer"
+                            className="hover:bg-elevated/35 cursor-pointer transition-colors"
                           >
-                            <td className="px-4 py-3 font-medium text-slate-900">
+                            <td className="px-4 py-3 font-mono font-semibold text-ink">
                               <div className="flex items-center gap-1.5">
                                 {isExpanded ? (
-                                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+                                  <ChevronDown className="h-3.5 w-3.5 text-accent-soft" />
                                 ) : (
-                                  <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
+                                  <ChevronRight className="h-3.5 w-3.5 text-muted" />
                                 )}
                                 <span>{vm.vmName}</span>
                               </div>
@@ -233,48 +238,50 @@ export function BillingPage({
                             <td className="px-4 py-3">
                               <StatusBadge status={vm.state} />
                             </td>
-                            <td className="px-4 py-3 tabular-nums text-slate-600">
-                              {vm.vcpu} vCPU · {vm.ramGb} GB
+                            <td className="px-4 py-3 font-mono tabular-nums text-muted">
+                              {vm.vcpu}v / {vm.ramGb}G
                             </td>
-                            <td className="px-4 py-3 text-right tabular-nums text-slate-700">
-                              {vm.totalRunningHours.toFixed(4)} h
+                            <td className="px-4 py-3 text-right font-mono tabular-nums text-ink/90">
+                              {vm.totalRunningHours.toFixed(4)}h
                             </td>
-                            <td className="px-4 py-3 text-right tabular-nums text-slate-700">
+                            <td className="px-4 py-3 text-right font-mono tabular-nums text-muted">
                               {formatCurrency(vm.cpuCost, bill.currencySymbol)}
                             </td>
-                            <td className="px-4 py-3 text-right tabular-nums text-slate-700">
+                            <td className="px-4 py-3 text-right font-mono tabular-nums text-muted">
                               {formatCurrency(vm.ramCost, bill.currencySymbol)}
                             </td>
-                            <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-900">
+                            <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-accent-soft">
                               {formatCurrency(vm.totalCost, bill.currencySymbol)}
                             </td>
                           </tr>
                           {isExpanded && (
-                            <tr className="bg-slate-50/70">
+                            <tr className="bg-canvas">
                               <td colSpan={7} className="px-6 py-3">
-                                <p className="text-[11px] font-semibold text-slate-700 mb-2">
-                                  Metered Running Intervals ({vm.periods.length})
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted mb-2">
+                                  Metered Intervals ({vm.periods.length})
                                 </p>
                                 <div className="space-y-1.5">
                                   {vm.periods.map((p, idx) => (
                                     <div
                                       key={idx}
-                                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 bg-white px-3 py-1.5 text-[11px] tabular-nums"
+                                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-line bg-card px-3 py-1.5 text-[11px] font-mono tabular-nums"
                                     >
-                                      <span className="text-slate-600">
+                                      <span className="text-muted">
                                         {formatDateTime(p.startedAt)} →{' '}
                                         {p.isActive ? (
-                                          <strong className="text-emerald-700">
-                                            Active (now)
+                                          <strong className="text-emerald-300">
+                                            active (now)
                                           </strong>
                                         ) : (
-                                          formatDateTime(p.stoppedAt)
+                                          <span className="text-ink/90">
+                                            {formatDateTime(p.stoppedAt)}
+                                          </span>
                                         )}
                                       </span>
-                                      <span className="text-slate-500">
-                                        {p.durationSeconds.toFixed(0)}s ({p.durationHours.toFixed(4)} h)
+                                      <span className="text-muted">
+                                        {p.durationSeconds.toFixed(0)}s ({p.durationHours.toFixed(4)}h)
                                       </span>
-                                      <span className="font-medium text-slate-900">
+                                      <span className="font-semibold text-ink">
                                         {formatCurrency(p.totalCost, bill.currencySymbol)}
                                       </span>
                                     </div>

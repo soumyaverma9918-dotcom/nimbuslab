@@ -16,12 +16,17 @@ export default {
         mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       colors: {
-        brand: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
+        canvas: '#09090F',
+        sidebar: '#0D0D16',
+        card: '#12121D',
+        elevated: '#1C1B2B',
+        line: '#29263A',
+        ink: '#EDE9FE',
+        muted: '#9290A5',
+        accent: {
+          DEFAULT: '#7C3AED',
+          hover: '#6D28D9',
+          soft: '#A78BFA',
         },
       },
     },

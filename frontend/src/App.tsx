@@ -83,7 +83,7 @@ function ConsoleApp() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA]">
+      <div className="min-h-screen flex items-center justify-center bg-canvas">
         <LoadingSpinner label="Connecting to NimbusLab..." />
       </div>
     );

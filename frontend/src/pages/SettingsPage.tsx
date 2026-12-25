@@ -75,12 +75,10 @@ export function SettingsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">
-          System Settings & Configuration
-        </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          All system parameters are read live from{' '}
-          <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px]">
+        <h2 className="text-lg font-semibold tracking-tight text-ink">Settings</h2>
+        <p className="text-xs text-muted mt-0.5">
+          Parameters loaded live from{' '}
+          <code className="rounded border border-line bg-card px-1.5 py-0.5 font-mono text-[11px] text-accent-soft">
             backend/src/config/system.config.ts
           </code>
           .
@@ -90,20 +88,20 @@ export function SettingsPage({
       {/* Placement Policy Switcher */}
       <Card className="p-5">
         <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-blue-600" />
+          <div className="flex items-center gap-2.5">
+            <Sliders className="h-4 w-4 text-accent-soft" />
             <div>
-              <h3 className="text-sm font-semibold text-slate-900">
-                VM Placement Scheduling Policy
+              <h3 className="text-sm font-semibold text-ink">
+                Scheduling Policy
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted">
                 {user?.role === 'admin'
-                  ? 'Changes persist in PostgreSQL and apply immediately to subsequent VM launches.'
-                  : 'Only cluster administrators can modify the active placement policy.'}
+                  ? 'Persists in PostgreSQL and applies immediately to new VM deployments.'
+                  : 'Read-only — only cluster administrators can switch placement policy.'}
               </p>
             </div>
           </div>
-          {savingPolicy && <Loader2 className="h-4 w-4 animate-spin text-blue-600" />}
+          {savingPolicy && <Loader2 className="h-4 w-4 animate-spin text-accent-soft" />}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -116,25 +114,25 @@ export function SettingsPage({
                 onClick={() => changePolicy(policy)}
                 className={`text-left rounded-lg border p-4 transition-colors ${
                   active
-                    ? 'border-blue-500 bg-blue-50/50'
-                    : 'border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-60'
+                    ? 'border-accent bg-accent/10'
+                    : 'border-line bg-canvas hover:bg-elevated/60 disabled:opacity-60'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-900">
+                  <span className="text-sm font-semibold text-ink">
                     {policy === 'best-fit' ? 'Best-Fit (Default)' : 'First-Fit'}
                   </span>
                   {active && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-blue-700">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-accent-soft">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Active
+                      active
                     </span>
                   )}
                 </div>
-                <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                <p className="mt-1.5 text-xs text-muted leading-relaxed">
                   {policy === 'best-fit'
-                    ? 'Places each VM on the active host that leaves the smallest unused RAM & vCPU slack, minimizing fragmentation.'
-                    : 'Scans hosts in order (host-1 → host-4) and places the VM on the first active node with enough capacity.'}
+                    ? 'Packs each VM onto the active node leaving the smallest leftover RAM & vCPU slack, minimizing fragmentation.'
+                    : 'Scans hosts sequentially (host-1 → host-4) and schedules onto the first active node with sufficient room.'}
                 </p>
               </button>
             );
@@ -143,40 +141,38 @@ export function SettingsPage({
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Centralized parameters */}
         <Card className="p-5 lg:col-span-2">
-          <h3 className="text-sm font-semibold text-slate-900 mb-3">
-            Centralized Parameters (PDF Page 1)
+          <h3 className="text-sm font-semibold text-ink mb-3">
+            Cluster Configuration Parameters
           </h3>
-          <div className="divide-y divide-slate-100 text-xs">
+          <div className="divide-y divide-line text-xs">
             {parameterRows.map(([label, val]) => (
-              <div key={label} className="py-2 flex items-center justify-between gap-4">
-                <span className="text-slate-600">{label}</span>
-                <span className="font-mono font-medium text-slate-900">{val}</span>
+              <div key={label} className="py-2.5 flex items-center justify-between gap-4">
+                <span className="text-muted">{label}</span>
+                <span className="font-mono font-medium text-ink">{val}</span>
               </div>
             ))}
           </div>
         </Card>
 
-        {/* Backend /health check */}
         <Card className="p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Server className="h-4 w-4 text-emerald-600" />
-              <h3 className="text-sm font-semibold text-slate-900">API Health Check</h3>
+              <Server className="h-4 w-4 text-emerald-400" />
+              <h3 className="text-sm font-semibold text-ink">Health Check</h3>
             </div>
             <button
               onClick={checkHealth}
               disabled={checkingHealth}
-              className="text-xs font-medium text-blue-600 hover:text-blue-700"
+              className="btn-ghost text-accent-soft hover:text-accent-soft px-2 py-1"
             >
-              {checkingHealth ? 'Checking...' : 'Re-check'}
+              {checkingHealth ? 'Checking...' : 'Re-run'}
             </button>
           </div>
-          <p className="text-xs text-slate-500">
-            Live response from mandatory <code className="font-mono">GET /health</code> endpoint:
+          <p className="text-xs text-muted">
+            Live response from <code className="font-mono text-ink/90">GET /health</code>:
           </p>
-          <pre className="rounded-md border border-slate-200 bg-slate-950 p-3 text-[11px] font-mono text-emerald-400 overflow-x-auto">
+          <pre className="rounded-md border border-line bg-canvas p-3 text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">
             {health
               ? JSON.stringify(health, null, 2)
               : 'Unable to reach /health endpoint'}

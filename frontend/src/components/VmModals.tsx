@@ -73,45 +73,45 @@ export function CreateVmModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Create Virtual Machine"
-      description={`Active scheduler: ${
-        config?.activePlacementPolicy === 'first-fit' ? 'First-Fit' : 'Best-Fit'
-      } · CPU overcommit ${config?.cpuOvercommitRatio ?? 1.5}× · No RAM overcommit`}
+      title="Deploy Virtual Machine"
+      description={`Scheduler: ${
+        config?.activePlacementPolicy === 'first-fit' ? 'first-fit' : 'best-fit'
+      } · CPU overcommit ${config?.cpuOvercommitRatio ?? 1.5}× · Strict physical RAM`}
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+          <div className="flex items-start gap-2 rounded-md border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-300">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" />
             <span>{error}</span>
           </div>
         )}
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            VM Name
+          <label className="block text-xs font-medium text-muted mb-1.5">
+            Instance Name
           </label>
           <input
             type="text"
             required
             minLength={2}
             maxLength={64}
-            placeholder="e.g. python-lab-node-1"
+            placeholder="e.g. python-lab-node-01"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="infra-input font-mono"
           />
         </div>
 
         {user?.role === 'admin' && (
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              Tenant
+            <label className="block text-xs font-medium text-muted mb-1.5">
+              Tenant Workspace
             </label>
             <select
               required
               value={effectiveTenantId}
               onChange={(e) => setTenantId(e.target.value)}
-              className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="infra-select w-full"
             >
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -124,8 +124,8 @@ export function CreateVmModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              vCPU Cores (max {config?.virtualCpuPerHost ?? 24})
+            <label className="block text-xs font-medium text-muted mb-1.5">
+              vCPU (max {config?.virtualCpuPerHost ?? 24})
             </label>
             <input
               type="number"
@@ -134,12 +134,12 @@ export function CreateVmModal({
               max={config?.virtualCpuPerHost ?? 24}
               value={vcpu}
               onChange={(e) => setVcpu(Number(e.target.value))}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="infra-input font-mono tabular-nums"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              RAM in GB (max {config?.virtualRamPerHostGb ?? 32})
+            <label className="block text-xs font-medium text-muted mb-1.5">
+              RAM GB (max {config?.virtualRamPerHostGb ?? 32})
             </label>
             <input
               type="number"
@@ -148,19 +148,19 @@ export function CreateVmModal({
               max={config?.virtualRamPerHostGb ?? 32}
               value={ramGb}
               onChange={(e) => setRamGb(Number(e.target.value))}
-              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm tabular-nums focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="infra-input font-mono tabular-nums"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
+          <label className="block text-xs font-medium text-muted mb-1.5">
             Operating System Image
           </label>
           <select
             value={osImageId}
             onChange={(e) => setOsImageId(e.target.value)}
-            className="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="infra-select w-full"
           >
             {(config?.osImages || []).map((img) => (
               <option key={img.id} value={img.id}>
@@ -168,34 +168,30 @@ export function CreateVmModal({
               </option>
             ))}
           </select>
-          <p className="mt-1 text-[11px] text-slate-500">
+          <p className="mt-1.5 text-[11px] text-muted">
             {config?.osImages.find((i) => i.id === osImageId)?.description}
           </p>
         </div>
 
-        <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2.5 flex items-center justify-between text-xs">
-          <span className="text-slate-600">Estimated metered rate while running</span>
-          <span className="font-semibold text-slate-900 tabular-nums">
+        <div className="rounded-md border border-line bg-canvas px-3.5 py-2.5 flex items-center justify-between text-xs">
+          <span className="text-muted">Metered rate while running</span>
+          <span className="font-mono font-semibold text-accent-soft tabular-nums">
             {config?.currencySymbol || '₹'}
-            {estimatedHourly.toFixed(2)} / hour
+            {estimatedHourly.toFixed(2)} / hr
           </span>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
+          <button type="button" onClick={onClose} className="btn-secondary">
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting || !effectiveTenantId}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="btn-primary"
           >
             {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Deploy VM
+            Deploy Instance
           </button>
         </div>
       </form>
@@ -256,19 +252,19 @@ export function MigrateVmModal({
       open={!!vm}
       onClose={onClose}
       title={`Live Migrate "${vm.name}"`}
-      description={`Currently on ${vm.hostname} · Requires ${vm.vcpu} vCPU & ${vm.ramGb} GB free RAM`}
+      description={`Source: ${vm.hostname} · Requires ${vm.vcpu} vCPU & ${vm.ramGb} GB free RAM`}
     >
       <form onSubmit={handleMigrate} className="space-y-4">
         {error && (
-          <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+          <div className="flex items-start gap-2 rounded-md border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-300">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-400" />
             <span>{error}</span>
           </div>
         )}
 
         <div className="space-y-2">
-          <label className="block text-xs font-medium text-slate-700">
-            Select destination host
+          <label className="block text-xs font-medium text-muted">
+            Destination Compute Host
           </label>
           {candidates.map((host) => {
             const fits =
@@ -281,8 +277,8 @@ export function MigrateVmModal({
                 key={host.id}
                 className={`flex items-center justify-between rounded-md border p-3 cursor-pointer transition-colors ${
                   selected
-                    ? 'border-blue-500 bg-blue-50/60'
-                    : 'border-slate-200 hover:bg-slate-50'
+                    ? 'border-accent bg-accent/10'
+                    : 'border-line bg-canvas hover:bg-elevated/60'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
@@ -292,22 +288,22 @@ export function MigrateVmModal({
                     value={host.id}
                     checked={selected}
                     onChange={() => setTargetHostId(host.id)}
+                    className="accent-accent"
                   />
                   <div>
-                    <p className="text-sm font-medium text-slate-900">
+                    <p className="text-xs font-semibold font-mono text-ink">
                       {host.hostname}
                     </p>
-                    <p className="text-xs text-slate-500 tabular-nums">
-                      Free: {host.freeCpu} vCPU · {host.freeRamGb} GB RAM · Status:{' '}
-                      {host.status}
+                    <p className="text-[11px] font-mono text-muted tabular-nums mt-0.5">
+                      free: {host.freeCpu} vCPU · {host.freeRamGb} GB RAM · {host.status}
                     </p>
                   </div>
                 </div>
                 <span
-                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                  className={`text-[10px] font-medium px-2 py-0.5 rounded border ${
                     fits
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'bg-red-50 text-red-700'
+                      ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                      : 'bg-red-500/10 text-red-300 border-red-500/25'
                   }`}
                 >
                   {fits ? 'Compatible' : 'Insufficient'}
@@ -318,37 +314,33 @@ export function MigrateVmModal({
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">
-            Reason (logged in audit trail)
+          <label className="block text-xs font-medium text-muted mb-1.5">
+            Reason (audit log)
           </label>
           <input
             type="text"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             maxLength={200}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            className="infra-input"
           />
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
+          <button type="button" onClick={onClose} className="btn-secondary">
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting || !targetHostId}
-            className="inline-flex items-center gap-1.5 rounded-md bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="btn-primary"
           >
             {submitting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
               <ArrowRightLeft className="h-3.5 w-3.5" />
             )}
-            Migrate VM
+            Migrate Instance
           </button>
         </div>
       </form>
@@ -377,24 +369,19 @@ export function ConfirmModal({
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title} maxWidth="max-w-md">
-      <p className="text-sm text-slate-600 leading-relaxed">{message}</p>
+      <p className="text-xs text-muted leading-relaxed">{message}</p>
       <div className="mt-5 flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={loading}
-          className="rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-        >
+        <button type="button" onClick={onClose} disabled={loading} className="btn-secondary">
           Cancel
         </button>
         <button
           type="button"
           onClick={onConfirm}
           disabled={loading}
-          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium text-white disabled:opacity-50 ${
+          className={`inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium text-white transition-colors disabled:opacity-50 ${
             destructive
               ? 'bg-red-600 hover:bg-red-700'
-              : 'bg-blue-600 hover:bg-blue-700'
+              : 'bg-accent hover:bg-accent-hover'
           }`}
         >
           {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
