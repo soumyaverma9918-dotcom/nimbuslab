@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect width="1120" height="620" fill="#FAFAFA"/>
+  <rect x="20" y="20" width="1080" height="580" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="56" y="64" font-size="22" font-weight="700" fill="#0F172A">NimbusLab — Technical Architecture</text>
+  <text x="56" y="88" font-size="13" fill="#64748B">Cloud Hackathon 2026 · Problem 1 · Mini IaaS Console · Stateless Zero-Cost Free-Tier Stack</text>
+  <rect x="850" y="48" width="214" height="32" rx="6" fill="#EFF6FF" stroke="#BFDBFE"/>
+  <text x="957" y="69" font-size="12" font-weight="600" fill="#1D4ED8" text-anchor="middle">No Credit Card · Free Tier Only</text>
+
+  <line x1="56" y1="108" x2="1064" y2="108" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Tier 1: Users -->
+  <g transform="translate(56, 150)">
+    <rect width="170" height="270" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="85" y="28" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">CLIENTS</text>
+    <text x="85" y="45" font-size="10" fill="#64748B" text-anchor="middle">HTTPS Browser</text>
+
+    <rect x="18" y="66" width="134" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="85" y="92" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Cluster Admin</text>
+    <text x="85" y="110" font-size="10" fill="#64748B" text-anchor="middle">All hosts, tenants,</text>
+    <text x="85" y="124" font-size="10" fill="#64748B" text-anchor="middle">migrations &amp; policy</text>
+
+    <rect x="18" y="156" width="134" height="72" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>
+    <text x="85" y="182" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">Tenant Users</text>
+    <text x="85" y="200" font-size="10" fill="#64748B" text-anchor="middle">Isolated VMs &amp;</text>
+    <text x="85" y="214" font-size="10" fill="#64748B" text-anchor="middle">metered billing</text>
+  </g>
+
+  <!-- Arrow Clients -> Frontend -->
+  <line x1="226" y1="285" x2="278" y2="285" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="252" y="276" font-size="10" fill="#475569" text-anchor="middle">HTTPS</text>
+
+  <!-- Tier 2: Frontend (Vercel Hobby) -->
+  <g transform="translate(284, 150)">
+    <rect width="206" height="270" rx="8" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.8"/>
+    <rect width="206" height="44" rx="8" fill="#2563EB"/>
+    <rect y="30" width="206" height="14" fill="#2563EB"/>
+    <text x="103" y="24" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">FRONTEND · VERCEL HOBBY</text>
+    <text x="103" y="38" font-size="10" fill="#DBEAFE" text-anchor="middle">Static Hosting · PaaS / CDN</text>
+
+    <text x="103" y="72" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">React + TypeScript + Vite</text>
+    <text x="103" y="90" font-size="11" fill="#64748B" text-anchor="middle">Tailwind CSS · Recharts · Lucide</text>
+
+    <rect x="18" y="108" width="170" height="28" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="103" y="126" font-size="11" fill="#334155" text-anchor="middle">Host &amp; Cluster Dashboard</text>
+
+    <rect x="18" y="144" width="170" height="28" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="103" y="162" font-size="11" fill="#334155" text-anchor="middle">VM Lifecycle &amp; Live Migrate</text>
+
+    <rect x="18" y="180" width="170" height="28" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="103" y="198" font-size="11" fill="#334155" text-anchor="middle">Billing, Events &amp; Heatmap</text>
+
+    <rect x="18" y="216" width="170" height="28" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="103" y="234" font-size="11" fill="#334155" text-anchor="middle">Settings &amp; Policy Switcher</text>
+  </g>
+
+  <!-- Arrow Frontend -> Backend -->
+  <line x1="490" y1="285" x2="544" y2="285" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <text x="517" y="276" font-size="10" fill="#1D4ED8" text-anchor="middle">REST + JWT</text>
+
+  <!-- Tier 3: Backend (Render Free) -->
+  <g transform="translate(550, 150)">
+    <rect width="236" height="270" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.8"/>
+    <rect width="236" height="44" rx="8" fill="#0F172A"/>
+    <rect y="30" width="236" height="14" fill="#0F172A"/>
+    <text x="118" y="24" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">BACKEND API · RENDER FREE</text>
+    <text x="118" y="38" font-size="10" fill="#CBD5E1" text-anchor="middle">Stateless Web Service · PaaS</text>
+
+    <text x="118" y="72" font-size="13" font-weight="700" fill="#0F172A" text-anchor="middle">Node.js + Express + TS</text>
+    <text x="118" y="90" font-size="11" fill="#64748B" text-anchor="middle">Zod · JWT · bcrypt · pg Pool</text>
+
+    <rect x="16" y="108" width="204" height="28" rx="4" fill="#EFF6FF" stroke="#BFDBFE"/>
+    <text x="118" y="126" font-size="10.5" font-weight="600" fill="#1E40AF" text-anchor="middle">system.config.ts (Single Source)</text>
+
+    <rect x="16" y="144" width="204" height="28" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="118" y="162" font-size="10.5" fill="#334155" text-anchor="middle">Scheduler: Best-Fit / First-Fit</text>
+
+    <rect x="16" y="180" width="204" height="28" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="118" y="198" font-size="10.5" fill="#334155" text-anchor="middle">Atomic VM Lifecycle &amp; Migration</text>
+
+    <rect x="16" y="216" width="204" height="28" rx="4" fill="#F8FAFC" stroke="#E2E8F0"/>
+    <text x="118" y="234" font-size="10.5" fill="#334155" text-anchor="middle">Event-Log Metering &amp; Billing</text>
+  </g>
+
+  <!-- Arrow Backend -> Database -->
+  <line x1="786" y1="285" x2="840" y2="285" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="813" y="276" font-size="10" fill="#475569" text-anchor="middle">TLS / SQL</text>
+
+  <!-- Tier 4: Database (Supabase Free) -->
+  <g transform="translate(846, 150)">
+    <rect width="218" height="270" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.8"/>
+    <rect width="218" height="44" rx="8" fill="#059669"/>
+    <rect y="30" width="218" height="14" fill="#059669"/>
+    <text x="109" y="24" font-size="12" font-weight="700" fill="#FFFFFF" text-anchor="middle">DATABASE · SUPABASE FREE</text>
+    <text x="109" y="38" font-size="10" fill="#D1FAE5" text-anchor="middle">Managed PostgreSQL · DBaaS/PaaS</text>
+
+    <text x="109" y="72" font-size="12.5" font-weight="700" fill="#0F172A" text-anchor="middle">PostgreSQL (500 MB)</text>
+    <text x="109" y="90" font-size="10.5" fill="#64748B" text-anchor="middle">ACID Tx + FOR UPDATE locks</text>
+
+    <text x="24" y="122" font-size="11" fill="#334155" font-family="monospace">• hosts (4 nodes)</text>
+    <text x="24" y="144" font-size="11" fill="#334155" font-family="monospace">• virtual_machines</text>
+    <text x="24" y="166" font-size="11" fill="#334155" font-family="monospace">• vm_events (billing)</text>
+    <text x="24" y="188" font-size="11" fill="#334155" font-family="monospace">• migrations</text>
+    <text x="24" y="210" font-size="11" fill="#334155" font-family="monospace">• tenants &amp; users</text>
+    <text x="24" y="232" font-size="11" fill="#334155" font-family="monospace">• system_settings</text>
+    <text x="24" y="254" font-size="11" fill="#334155" font-family="monospace">• utilization_snapshots</text>
+  </g>
+
+  <!-- Bottom Strip: Simulated Hypervisor Pool & CI/CD -->
+  <g transform="translate(56, 456)">
+    <rect width="632" height="108" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="20" y="26" font-size="11" font-weight="700" fill="#0F172A">SIMULATED PHYSICAL HOST POOL (STORED IN POSTGRESQL)</text>
+    <text x="20" y="42" font-size="10" fill="#64748B">4 Hosts × 16 Cores (1.5× → 24 vCPU) · 32 GB RAM (No Overcommit) · Total: 96 vCPU / 128 GB RAM</text>
+
+    <rect x="20" y="54" width="138" height="40" rx="5" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="89" y="72" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">host-1</text>
+    <text x="89" y="86" font-size="9.5" fill="#64748B" text-anchor="middle">24 vCPU · 32 GB RAM</text>
+
+    <rect x="172" y="54" width="138" height="40" rx="5" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="241" y="72" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">host-2</text>
+    <text x="241" y="86" font-size="9.5" fill="#64748B" text-anchor="middle">24 vCPU · 32 GB RAM</text>
+
+    <rect x="324" y="54" width="138" height="40" rx="5" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="393" y="72" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">host-3</text>
+    <text x="393" y="86" font-size="9.5" fill="#64748B" text-anchor="middle">24 vCPU · 32 GB RAM</text>
+
+    <rect x="476" y="54" width="138" height="40" rx="5" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="545" y="72" font-size="11" font-weight="600" fill="#0F172A" text-anchor="middle">host-4</text>
+    <text x="545" y="86" font-size="9.5" fill="#64748B" text-anchor="middle">24 vCPU · 32 GB RAM</text>
+  </g>
+
+  <g transform="translate(712, 456)">
+    <rect width="352" height="108" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="20" y="26" font-size="11" font-weight="700" fill="#0F172A">SOURCE CONTROL &amp; HEALTH CHECK</text>
+    <text x="20" y="48" font-size="11" fill="#334155">• Public GitHub Repo (CI/CD auto-deploy)</text>
+    <text x="20" y="68" font-size="11" fill="#334155">• Object Storage: Not needed</text>
+    <text x="20" y="88" font-size="11" font-family="monospace" fill="#1D4ED8">• GET /health → {roll_no, problem: 1, commit}</text>
+  </g>
+
+  <!-- Subtle connector from DB to Host Pool -->
+  <path d="M 955 420 L 955 438 L 372 438 L 372 456" fill="none" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4 3"/>
+</svg>

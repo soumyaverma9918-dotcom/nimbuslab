@@ -56,9 +56,9 @@ NimbusLab is a stateless, full-stack mini IaaS cloud management console using a 
 - [x] **Stage 3:** Host management & Best-Fit / First-Fit placement algorithms
 - [x] **Stage 4:** VM creation and lifecycle management (`running`, `stopped`, `terminated`)
 - [x] **Stage 5:** Live migration, tenant isolation, metering & billing engine
-- [ ] **Stage 6:** Frontend integration, enterprise dashboard & charts
-- [ ] **Stage 7:** Live Supabase integration check, error handling, edge cases & bonus UI
-- [ ] **Stage 8:** Documentation (PDF Page 3 template), architecture diagram, deployment prep & final verification
+- [x] **Stage 6:** Frontend integration, enterprise dashboard & charts
+- [x] **Stage 7:** Unit/API tests, error handling, edge cases & bonus features
+- [x] **Stage 8:** Documentation (PDF Page 3 template), architecture diagram & deployment configs *(pending live Supabase credentials, student roll number, and cloud deployment)*
 
 ## 5. Features Completed
 
@@ -69,20 +69,24 @@ NimbusLab is a stateless, full-stack mini IaaS cloud management console using a 
 - Implemented pure, unit-tested Best-Fit and First-Fit schedulers with strict 1.5× CPU overcommit (24 vCPU) and zero RAM overcommit (32 GB).
 - Implemented atomic PostgreSQL transaction-locked VM creation, start, stop, terminate, and live migration endpoints.
 - Implemented event-log derived metering & billing engine (`₹3/vCPU-hr`, `₹0.50/GB-hr`) preventing double-counting and stopping accrual when stopped/terminated.
-- Implemented bonus backend APIs: host consolidation (FFD bin-packing), utilization heatmap snapshots, and auto-scaling groups.
+- Implemented bonus features end-to-end (Backend + UI): host consolidation (FFD bin-packing + energy savings), utilization heatmap over time, and auto-scaling groups.
+- Built complete enterprise React + TypeScript + Tailwind + Recharts console across all 8 pages + auth screen (`Overview`, `Virtual Machines`, `Hosts`, `Tenants`, `Billing`, `Monitoring`, `Events`, `Settings`).
 - Added `GET /health` returning `{ roll_no, problem: 1, commit }`.
-- Verified backend TypeScript strict check, build, and 16/16 Vitest tests passing.
+- Created `docs/architecture.svg` and exact PDF Page 3-ordered `README.md`.
+- Added `render.yaml` and `frontend/vercel.json` deployment manifests.
+- Verified backend (`tsc --noEmit`, `tsc`, 16/16 Vitest tests) and frontend (`tsc --noEmit`, `tsc -b && vite build`).
 
-## 6. Features Remaining
+## 6. Features Remaining (User Inputs Required)
 
-- React + TypeScript + Tailwind + Recharts enterprise cloud dashboard (Stage 6).
-- Live Supabase PostgreSQL connection, migration, and end-to-end API testing once `DATABASE_URL` is configured.
-- Architecture diagram (PNG/SVG/PDF) and final PDF Page 3 README.
-- GitHub push & cloud deployment (Render Free + Vercel Hobby).
+- **Student metadata:** Supply real University Roll Number & Section for `STUDENT_ROLL_NO` and `README.md`.
+- **Supabase PostgreSQL:** Supply live free-tier `DATABASE_URL` to run `npm run db:setup` and verify cloud DB persistence end-to-end.
+- **GitHub push:** Confirm creation of public repo `nimbuslab` under `soumyaverma9918-dotcom` and push milestone commits.
+- **Live deployment:** Deploy backend on Render Free and frontend on Vercel Hobby, then update `README.md` Section 7 links.
+- **PNG/PDF export:** Export `docs/architecture.svg` to PNG or PDF for the submission form.
+- **Demo video:** Record 2–3 minute walkthrough video.
 
-## 7. Known Risks & Blockers
+## 7. Known Risks & Honest Gaps
 
-1. **Pending Student Details:** University roll number and section are needed for `GET /health` (`roll_no`) and `README.md`. Currently loaded from `STUDENT_ROLL_NO` env var.
-2. **Database Credentials:** Live Supabase `DATABASE_URL` is needed to verify cloud DB persistence (local/in-memory mock fallback will NOT be used as the primary database).
-3. **Free-Tier Cold Starts:** Render Free sleeps after 15 min idle (~50s wake-up); Supabase Free pauses after 7 days of inactivity.
-4. **GitHub Remote:** Public GitHub repository `nimbuslab` needs to be created/linked under the user's account after confirmation.
+- End-to-end live database integration tests (actual VM creation, restart, live migration, and billing persistence against Supabase PostgreSQL) have **not yet been executed** because no `DATABASE_URL` has been provided yet. Unit tests and API auth/config/health tests all pass.
+- No secrets, invented student roll numbers, fake deployment URLs, or hardcoded demo passwords are committed.
+- Render Free sleeps after 15 min idle (~50s wake-up); Supabase Free pauses after 7 days of inactivity.
