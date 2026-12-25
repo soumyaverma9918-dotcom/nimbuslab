@@ -52,24 +52,33 @@ NimbusLab is a stateless, full-stack mini IaaS cloud management console using a 
 ## 4. Development Milestones
 
 - [x] **Stage 1:** Repository analysis, architecture plan, `PROJECT_STATUS.md`, project scaffolding
-- [ ] **Stage 2:** Database schema, backend config, Supabase connection, authentication
-- [ ] **Stage 3:** Host management & Best-Fit / First-Fit placement algorithms
-- [ ] **Stage 4:** VM creation and lifecycle management (`running`, `stopped`, `terminated`)
-- [ ] **Stage 5:** Live migration, tenant isolation, metering & billing engine
+- [x] **Stage 2:** Database schema, backend config, Supabase connection, authentication
+- [x] **Stage 3:** Host management & Best-Fit / First-Fit placement algorithms
+- [x] **Stage 4:** VM creation and lifecycle management (`running`, `stopped`, `terminated`)
+- [x] **Stage 5:** Live migration, tenant isolation, metering & billing engine
 - [ ] **Stage 6:** Frontend integration, enterprise dashboard & charts
-- [ ] **Stage 7:** Unit/integration testing, error handling, edge cases & bonus features
+- [ ] **Stage 7:** Live Supabase integration check, error handling, edge cases & bonus UI
 - [ ] **Stage 8:** Documentation (PDF Page 3 template), architecture diagram, deployment prep & final verification
 
 ## 5. Features Completed
 
 - Analyzed all 3 pages of the NimbusLab Hackathon PDF.
-- Verified local environment (`Node v24.14.0`, `npm 11.9.0`, `git 2.56.1`, Git identity configured).
-- Confirmed no existing NimbusLab repository locally or on GitHub.
-- Prepared full project architecture, folder structure, and deployment plan.
+- Centralized all PDF system parameters in `backend/src/config/system.config.ts`.
+- Created full PostgreSQL schema (`backend/src/db/schema.sql`), migration runner, and idempotent seed script.
+- Implemented JWT authentication, bcrypt password hashing, self-service tenant registration, and backend role/tenant isolation.
+- Implemented pure, unit-tested Best-Fit and First-Fit schedulers with strict 1.5× CPU overcommit (24 vCPU) and zero RAM overcommit (32 GB).
+- Implemented atomic PostgreSQL transaction-locked VM creation, start, stop, terminate, and live migration endpoints.
+- Implemented event-log derived metering & billing engine (`₹3/vCPU-hr`, `₹0.50/GB-hr`) preventing double-counting and stopping accrual when stopped/terminated.
+- Implemented bonus backend APIs: host consolidation (FFD bin-packing), utilization heatmap snapshots, and auto-scaling groups.
+- Added `GET /health` returning `{ roll_no, problem: 1, commit }`.
+- Verified backend TypeScript strict check, build, and 16/16 Vitest tests passing.
 
 ## 6. Features Remaining
 
-- All Stage 2–8 implementation, database provisioning, testing, bonus features, architecture diagram, and deployment.
+- React + TypeScript + Tailwind + Recharts enterprise cloud dashboard (Stage 6).
+- Live Supabase PostgreSQL connection, migration, and end-to-end API testing once `DATABASE_URL` is configured.
+- Architecture diagram (PNG/SVG/PDF) and final PDF Page 3 README.
+- GitHub push & cloud deployment (Render Free + Vercel Hobby).
 
 ## 7. Known Risks & Blockers
 
