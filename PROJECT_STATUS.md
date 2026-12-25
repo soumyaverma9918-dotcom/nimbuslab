@@ -76,12 +76,11 @@ NimbusLab is a stateless, full-stack mini IaaS cloud management console using a 
 - Added `render.yaml` and `frontend/vercel.json` deployment manifests.
 - Verified backend (`tsc --noEmit`, `tsc`, 16/16 Vitest tests) and frontend (`tsc --noEmit`, `tsc -b && vite build`).
 
-## 6. Features Remaining (User Inputs Required)
+## 6. Features Remaining (User Inputs / Cloud Actions)
 
-- **Student metadata:** Supply real University Roll Number & Section for `STUDENT_ROLL_NO` and `README.md`.
-- **Supabase PostgreSQL:** Supply live free-tier `DATABASE_URL` to run `npm run db:setup` and verify cloud DB persistence end-to-end.
-- **GitHub push:** Confirm creation of public repo `nimbuslab` under `soumyaverma9918-dotcom` and push milestone commits.
-- **Live deployment:** Deploy backend on Render Free and frontend on Vercel Hobby, then update `README.md` Section 7 links.
+- **Section:** Supply college section (`CSE 1`, `CSE 2`, `CSE 3`, `CSE AIML`, or `CSE DS`) for `README.md`.
+- **Supabase PostgreSQL:** Put your live free-tier `DATABASE_URL` in `backend/.env`, run `npm run db:setup`, and verify cloud DB persistence end-to-end.
+- **Live deployment:** Deploy backend on Render Free and frontend on Vercel Hobby (with env vars set in each platform), then update `README.md` Section 7 links.
 - **PNG/PDF export:** Export `docs/architecture.svg` to PNG or PDF for the submission form.
 - **Demo video:** Record 2–3 minute walkthrough video.
 

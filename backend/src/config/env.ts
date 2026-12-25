@@ -16,7 +16,7 @@ export const ENV = {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean),
-  STUDENT_ROLL_NO: process.env.STUDENT_ROLL_NO || 'UNSET_ROLL_NO',
+  STUDENT_ROLL_NO: process.env.STUDENT_ROLL_NO || '2500320101176',
   GIT_COMMIT_SHA: process.env.GIT_COMMIT_SHA || '',
   SEED_ADMIN_EMAIL: process.env.SEED_ADMIN_EMAIL || 'admin@nimbuslab.edu',
   SEED_ADMIN_PASSWORD: process.env.SEED_ADMIN_PASSWORD || '',

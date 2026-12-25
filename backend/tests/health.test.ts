@@ -8,7 +8,7 @@ describe('REST API health, config & auth guards', () => {
   it('GET /health returns roll_no, problem: 1, and git commit hash', async () => {
     const res = await request(app).get('/health');
     expect(res.status).toBe(200);
-    expect(res.body).toHaveProperty('roll_no');
+    expect(res.body.roll_no).toBe('2500320101176');
     expect(res.body.problem).toBe(1);
     expect(typeof res.body.commit).toBe('string');
     expect(res.body.commit.length).toBeGreaterThan(0);

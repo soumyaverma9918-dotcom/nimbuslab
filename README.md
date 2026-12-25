@@ -4,7 +4,7 @@
 
 - **Project Name:** NimbusLab
 - **Student Name:** Soumya Verma
-- **University Roll Number:** `<REPLACE_WITH_UNIVERSITY_ROLL_NO>`
+- **University Roll Number:** `2500320101176`
 - **Section:** `<REPLACE_WITH_SECTION>`
 - **Problem Chosen:** Problem 1 — NimbusLab (Mini IaaS Console)
 - **Summary:** Multi-tenant mini IaaS console simulating VM placement, lifecycle, live migration, and metered billing.
@@ -172,7 +172,7 @@ cd frontend && npm run typecheck && npm run build
 
 - **Live Demo (Frontend):** `<ADD_VERCEL_URL_AFTER_DEPLOYMENT>`
 - **Health Endpoint (Backend):** `<ADD_RENDER_URL_AFTER_DEPLOYMENT>/health`
-- **GitHub Repository:** `<ADD_PUBLIC_GITHUB_REPO_URL>`
+- **GitHub Repository:** https://github.com/soumyaverma9918-dotcom/nimbuslab
 - **Architecture Diagram:** [`docs/architecture.svg`](docs/architecture.svg) *(export to PNG/PDF for form upload)*
 - **Demo Video (2–3 min):** `<ADD_UNLISTED_YOUTUBE_OR_DRIVE_LINK>`
 
