@@ -172,8 +172,8 @@ cd frontend && npm run typecheck && npm run build
 
 ## 7. Important Links
 
-- **Live Demo (Frontend):** `<ADD_VERCEL_URL_AFTER_DEPLOYMENT>`
-- **Health Endpoint (Backend):** https://nimbuslab-api-lmgc.onrender.com/health
+- **Live Demo (Frontend):** https://nimbuslab-console.vercel.app
+- **Health Endpoint (Backend):** https://nimbuslab-api.vercel.app/health
 - **GitHub Repository:** https://github.com/soumyaverma9918-dotcom/nimbuslab
 - **Architecture Diagram:** [`docs/architecture.svg`](docs/architecture.svg) *(export to PNG/PDF for form upload)*
 - **Demo Video (2–3 min):** `<ADD_UNLISTED_YOUTUBE_OR_DRIVE_LINK>`
